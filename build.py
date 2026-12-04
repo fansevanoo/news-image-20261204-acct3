@@ -95,13 +95,6 @@ def track_text(d, cx, y, s, font, fill, spacing=3):
         x += text_w(c, font) + spacing
 
 
-def track_text_left(d, x, y, s, font, fill, spacing=3):
-    """Left-aligned letter-spaced caps text."""
-    for c in s:
-        text(d, x, y, c, font, fill=fill)
-        x += text_w(c, font) + spacing
-
-
 def vgrad(d, x, y, w, h, top, bot):
     for i in range(int(h * SS)):
         t = i / max(1, int(h * SS) - 1)
@@ -162,16 +155,12 @@ def card_frame(d, x, y, w, h):
 
 # ---------------------------------------------------------------- masthead
 def draw_masthead(d):
-    # Navy full-bleed banner (top-3 pattern, own layout): gold kicker left,
-    # meta right, giant white serif date centred, gold hairline below.
-    rect(d, M, 12, W - 2 * M, 62, fill=NAVY)
-    track_text_left(d, M + 10, 19, "THE WORLD IN ONE DAY",
-                    F(FONT_SANS_B, 10.5), GOLD_L, spacing=3)
-    text(d, W - M - 10, 19, "31 STORIES · 6 CONTINENTS · ALL TIMES UTC",
-         F(FONT_SANS_B, 9.5), fill=GOLD_L, anchor="ra")
-    text(d, W / 2, 32, "FRIDAY, 4 DECEMBER 2026",
-         F(FONT_SERIF, 30), fill=(255, 255, 255), anchor="ma")
-    line(d, [(M, 78), (W - M, 78)], GOLD, width=1)
+    track_text(d, W / 2, 14, "THE WORLD IN ONE DAY",
+               F(FONT_SANS_B, 11), INK, spacing=4)
+    text(d, W / 2, 28, "FRIDAY, 4 DECEMBER 2026",
+         F(FONT_SERIF, 32), fill=INK, anchor="ma")
+    line(d, [(M, 64), (W - M, 64)], INK, width=2)
+    line(d, [(M, 67), (W - M, 67)], INK, width=0.75)
 
 
 # ---------------------------------------------------------------- timeline
@@ -187,8 +176,8 @@ TIMELINE = [
 
 
 def draw_timeline(d):
-    text(d, M, 82, "THE DAY IN UTC", F(FONT_SANS_B, 10), fill=INK)
-    y = 98
+    text(d, M, 74, "THE DAY IN UTC", F(FONT_SANS_B, 10), fill=INK)
+    y = 92
     line(d, [(M + 14, y), (W - M - 14, y)], (150, 140, 120), width=1)
     xs = [M + 110 + i * (W - 2 * M - 220) / 6 for i in range(7)]
     for (t, lab), x in zip(TIMELINE, xs):
@@ -209,16 +198,16 @@ NUMBERS = [
 
 
 def draw_numbers(d):
-    y, h = 114, 46
+    y, h = 110, 48
     rect(d, M, y, W - 2 * M, h, fill=NAVY)
     cw = (W - 2 * M) / 6
     for i, (num, lab) in enumerate(NUMBERS):
         x = M + i * cw
         if i:
             line(d, [(x, y + 7), (x, y + h - 7)], (90, 105, 140), width=1)
-        text(d, x + cw / 2, y + 5, num, F(FONT_SANS_B, 24),
+        text(d, x + cw / 2, y + 6, num, F(FONT_SANS_B, 24),
              fill=(255, 255, 255), anchor="ma")
-        text(d, x + cw / 2, y + 31, lab, F(FONT_SANS_B, 8),
+        text(d, x + cw / 2, y + 33, lab, F(FONT_SANS_B, 8),
              fill=GOLD_L, anchor="ma")
 
 
@@ -260,28 +249,18 @@ def scene_papua(d, x, y, w, h):
     rect(d, cx + 13, y + h - 74, 4, 10, fill=(90, 60, 35))
     rect(d, cx + 10, y + h - 71, 10, 3, fill=(90, 60, 35))
     rect(d, cx + 12, y + h - 44, 7, 9, fill=(255, 215, 106))
-    # tents: first is a bigger medical tent (red cross on its face)
-    tx = x + 228
-    poly(d, [(tx, y + h - 26), (tx + 17, y + h - 50),
-             (tx + 34, y + h - 26)], fill=(245, 240, 224),
-         outline=(120, 110, 90))
-    line(d, [(tx + 17, y + h - 50), (tx + 17, y + h - 26)],
-         (90, 80, 60), width=1)
-    rect(d, tx + 15, y + h - 44, 4, 12, fill=(200, 30, 25))
-    rect(d, tx + 11, y + h - 40, 12, 4, fill=(200, 30, 25))
-    tx = x + 268
-    poly(d, [(tx, y + h - 26), (tx + 13, y + h - 44),
-             (tx + 26, y + h - 26)], fill=(245, 240, 224),
-         outline=(120, 110, 90))
-    line(d, [(tx + 13, y + h - 44), (tx + 13, y + h - 26)],
-         (90, 80, 60), width=1)
-    # red-cross flag, larger, with a clear thick cross + waving edge
-    fx = x + 298
-    line(d, [(fx, y + 24), (fx, y + h - 26)], (70, 60, 50), width=2)
-    poly(d, [(fx, y + 24), (fx + 26, y + 26), (fx + 26, y + 40),
-             (fx, y + 38)], fill=(255, 255, 255), outline=(180, 40, 30))
-    rect(d, fx + 11, y + 26, 5, 12, fill=(200, 30, 25))
-    rect(d, fx + 5, y + 29, 17, 5, fill=(200, 30, 25))
+    # tents + red-cross flag
+    for tx in (x + 232, x + 268):
+        poly(d, [(tx, y + h - 26), (tx + 13, y + h - 44),
+                 (tx + 26, y + h - 26)], fill=(245, 240, 224),
+             outline=(120, 110, 90))
+        line(d, [(tx + 13, y + h - 44), (tx + 13, y + h - 26)],
+             (90, 80, 60), width=1)
+    fx = x + 306
+    line(d, [(fx, y + 26), (fx, y + h - 26)], (70, 60, 50), width=2)
+    rect(d, fx, y + 26, 20, 13, fill=(255, 255, 255), outline=(180, 40, 30), width=1)
+    rect(d, fx + 8, y + 28, 4, 9, fill=(200, 30, 25))
+    rect(d, fx + 3, y + 30, 14, 4, fill=(200, 30, 25))
     # smoke plumes
     for sx, sy, sr in [(x + 66, y + 30, 7), (x + 80, y + 22, 9),
                        (x + 210, y + 34, 6), (x + 222, y + 26, 8)]:
@@ -306,7 +285,7 @@ def scene_kyiv(d, x, y, w, h):
     ellipse(d, x + w - 38, y + 6, 22, 22, fill=(22, 35, 63))
     # skyline
     for bx, bw, bh in [(x + 6, 34, 52), (x + 46, 28, 64), (x + 80, 40, 44),
-                       (x + 250, 36, 56), (x + 292, 30, 62)]:
+                       (x + 250, 36, 56), (x + 292, 30, 66)]:
         rect(d, bx, y + h - 26 - bh, bw, bh, fill=(30, 46, 77))
         for wy in range(0, bh - 8, 12):
             for wx in range(5, bw - 6, 11):
@@ -316,10 +295,10 @@ def scene_kyiv(d, x, y, w, h):
     # golden-domed church
     cx = x + 138
     rect(d, cx, y + h - 62, 56, 36, fill=(240, 236, 226))
-    ellipse(d, cx + 8, y + h - 78, 16, 16, fill=(232, 184, 58))
-    ellipse(d, cx + 32, y + h - 74, 14, 13, fill=(232, 184, 58))
-    rect(d, cx + 14, y + h - 88, 3, 8, fill=(232, 184, 58))
-    rect(d, cx + 11, y + h - 85, 9, 2, fill=(232, 184, 58))
+    ellipse(d, cx + 8, y + h - 84, 16, 18, fill=(232, 184, 58))
+    ellipse(d, cx + 32, y + h - 78, 14, 15, fill=(232, 184, 58))
+    rect(d, cx + 14, y + h - 96, 3, 10, fill=(232, 184, 58))
+    rect(d, cx + 11, y + h - 93, 9, 2, fill=(232, 184, 58))
     rect(d, cx + 24, y + h - 46, 8, 12, fill=(255, 215, 106))
     rect(d, cx + 40, y + h - 46, 8, 12, fill=(200, 190, 160))
     # half-mast flag
@@ -327,19 +306,11 @@ def scene_kyiv(d, x, y, w, h):
     line(d, [(fx, y + 18), (fx, y + h - 26)], (200, 200, 200), width=2)
     rect(d, fx, y + 30, 26, 9, fill=(0, 87, 183))
     rect(d, fx, y + 39, 26, 9, fill=(255, 215, 0))
-    # candles: brass saucer + thin ivory stick + wick + small teardrop flame
-    # (V2: real candles, not light bulbs — small glow, small flame)
+    # candles with flames + glow
     for cxx, ch in [(x + 96, 22), (x + 112, 28), (x + 128, 20)]:
-        base = y + h - 26
-        top = base - ch
-        ellipse(d, cxx - 7, top - 13, 14, 12, fill=(255, 196, 90))
-        ellipse(d, cxx - 3, top - 9, 6, 8, fill=(255, 140, 40))
-        ellipse(d, cxx - 1, top - 7, 2, 4, fill=(255, 230, 150))
-        line(d, [(cxx, top - 3), (cxx, top)], (60, 40, 20), width=1)
-        rect(d, cxx - 2, top, 4, ch, fill=(250, 246, 235))
-        rect(d, cxx - 2, top, 4, 2, fill=(235, 225, 205))
-        ellipse(d, cxx - 6, base - 2, 12, 4, fill=(200, 160, 60))
-        rect(d, cxx - 6, base - 3, 12, 2, fill=(180, 140, 50))
+        ellipse(d, cxx - 7, y + h - 40 - ch, 18, 16, fill=(255, 200, 90))
+        ellipse(d, cxx - 2, y + h - 32 - ch, 5, 8, fill=(255, 140, 40))
+        rect(d, cxx - 3, y + h - 30 - ch, 6, ch, fill=(250, 248, 240))
     # bare tree
     tx = x + 306
     line(d, [(tx, y + h - 26), (tx, y + h - 58)], (20, 20, 20), width=2)
@@ -364,39 +335,17 @@ def scene_senegal(d, x, y, w, h):
         line(d, [(x + 8, wy), (x + 8 + ww, wy)], (180, 215, 230), width=1.5)
         line(d, [(x + w - 100, wy + 4), (x + w - 20, wy + 4)],
              (180, 215, 230), width=1.5)
-    # wooden pirogue with detailed passengers (heads + coloured torsos)
+    # wooden pirogue with people
     bx, by = x + 96, y + 66
     poly(d, [(bx, by), (bx + 150, by), (bx + 132, by + 16), (bx + 18, by + 16)],
          fill=(122, 74, 43))
     rect(d, bx + 8, by - 4, 134, 5, fill=(90, 54, 32))
-    line(d, [(bx + 14, by + 8), (bx + 136, by + 8)], (90, 54, 32), width=1)
-    line(d, [(bx + 20, by + 13), (bx + 130, by + 13)], (90, 54, 32), width=1)
-    shirts = [(30, 90, 140), (40, 140, 70), (220, 120, 40), (240, 240, 240),
-              (200, 60, 60), (90, 60, 140)]
-    for i, px in enumerate(range(bx + 22, bx + 138, 20)):
-        col = shirts[i % len(shirts)]
-        ellipse(d, px, by - 15, 8, 8, fill=(70, 48, 32))
-        poly(d, [(px - 2, by - 7), (px + 10, by - 7), (px + 8, by + 3),
-                 (px, by + 3)], fill=col)
-        if i in (1, 4):
-            line(d, [(px + 8, by - 5), (px + 16, by - 12)], (70, 48, 32),
-                 width=1.5)
-    # oar at the stern
-    line(d, [(bx + 6, by - 2), (bx - 12, by - 22)], (90, 54, 32), width=2)
-    ellipse(d, bx - 14, by - 26, 6, 9, fill=(110, 70, 40))
-    # distant second pirogue, small silhouette
-    sx2, sy2 = x + 16, y + 62
-    poly(d, [(sx2, sy2), (sx2 + 44, sy2), (sx2 + 38, sy2 + 6),
-             (sx2 + 6, sy2 + 6)], fill=(90, 55, 60))
-    for px in range(sx2 + 10, sx2 + 40, 12):
-        ellipse(d, px, sy2 - 6, 5, 5, fill=(60, 40, 45))
-    # sun reflection path on the sea
-    for ry in range(y + 72, y + h - 4, 8):
-        rw = 46 - (ry - (y + 72)) // 4
-        line(d, [(x + w - 50 - rw // 2, ry), (x + w - 50 + rw // 2, ry)],
-             (255, 200, 120), width=1)
+    for px in range(bx + 22, bx + 138, 20):
+        ellipse(d, px, by - 14, 7, 7, fill=(50, 35, 25))
+        poly(d, [(px - 2, by - 7), (px + 9, by - 7), (px + 6, by + 2),
+                 (px + 1, by + 2)], fill=(50, 35, 25))
     # life ring floating
-    rx, ry = x + 268, y + 70
+    rx, ry = x + 268, y + 84
     ellipse(d, rx, ry, 18, 18, fill=(255, 255, 255), outline=(200, 40, 30), width=3)
     ellipse(d, rx + 6, ry + 6, 6, 6, fill=(46, 110, 142))
     # birds
@@ -434,11 +383,6 @@ def scene_hormuz(d, x, y, w, h):
                  (ex - r * 0.6, ey - r * 0.6)], fill=c)
     ellipse(d, x + 196, y + 8, 16, 10, fill=(180, 180, 180))
     ellipse(d, x + 214, y + 4, 20, 12, fill=(200, 200, 200))
-    # distant second tanker silhouette + gulls
-    rect(d, x + 8, y + 26, 44, 7, fill=(90, 85, 95))
-    rect(d, x + 36, y + 20, 12, 6, fill=(240, 240, 240))
-    for gx, gy in [(x + 120, y + 6), (x + 136, y + 12)]:
-        line(d, [(gx, gy), (gx + 4, gy - 2), (gx + 8, gy)], (70, 70, 70), width=1)
 
 
 def scene_jobs(d, x, y, w, h):
@@ -480,8 +424,8 @@ def scene_woolworths(d, x, y, w, h):
             line(d, [(sx + 5, ly), (sx + 25, ly)], (70, 80, 90), width=1)
         ellipse(d, sx + 5, y + 46, 4, 4, fill=(27, 122, 61))
         ellipse(d, sx + 13, y + 46, 4, 4, fill=(200, 40, 30))
-    # cart (V2: shifted left so the "14M" label clears the basket)
-    cx, cy = x + 128, y + 16
+    # cart
+    cx, cy = x + 138, y + 16
     line(d, [(cx, cy + 6), (cx + 70, cy + 6), (cx + 64, cy + 30),
              (cx + 8, cy + 30), (cx, cy + 6)], (27, 94, 32), width=2)
     for lx in range(cx + 12, cx + 66, 12):
@@ -489,10 +433,6 @@ def scene_woolworths(d, x, y, w, h):
     line(d, [(cx - 10, cy), (cx, cy + 6)], (27, 94, 32), width=2)
     ellipse(d, cx + 18, cy + 36, 8, 8, fill=(27, 94, 32))
     ellipse(d, cx + 52, cy + 36, 8, 8, fill=(27, 94, 32))
-    # padlock on the cart (no cards or passwords taken)
-    rect(d, cx + 30, cy + 12, 12, 10, fill=(255, 200, 60), outline=(120, 90, 0))
-    line(d, [(cx + 33, cy + 12), (cx + 33, cy + 8), (cx + 39, cy + 8),
-             (cx + 39, cy + 12)], (120, 90, 0), width=2)
     text(d, x + w - 14, y + 8, "14M", F(FONT_SANS_B, 20), fill=(27, 94, 32), anchor="ra")
 
 
@@ -500,7 +440,7 @@ def scene_kospi(d, x, y, w, h):
     """Medium 7: skyline + plunging red chart."""
     vgrad(d, x, y, w, h, (220, 233, 245), (200, 218, 238))
     for bx, bw, bh in [(x + 8, 22, 34), (x + 34, 18, 44), (x + 56, 26, 28),
-                       (x + 196, 20, 40), (x + 220, 24, 30), (x + 76, 14, 22)]:
+                       (x + 196, 20, 40), (x + 220, 24, 30)]:
         rect(d, bx, y + h - 10 - bh, bw, bh, fill=(90, 110, 135))
         for wy in range(4, bh - 4, 9):
             rect(d, bx + 4, y + h - 10 - bh + wy, 4, 4, fill=(255, 215, 106))
@@ -515,114 +455,83 @@ def scene_kospi(d, x, y, w, h):
 
 
 def scene_rbi(d, x, y, w, h):
-    """Small 8: bank + green up arrow (V2: fills 68px)."""
+    """Small 8: bank + green up arrow."""
     rect(d, x, y, w, h, fill=(238, 232, 214))
     bx = x + 12
-    poly(d, [(bx, y + 8), (bx + 62, y + 8), (bx + 54, y + 18), (bx + 8, y + 18)],
+    poly(d, [(bx, y + 6), (bx + 56, y + 6), (bx + 50, y + 14), (bx + 6, y + 14)],
          fill=(180, 160, 110))
-    rect(d, bx + 26, y + 2, 10, 6, fill=(180, 160, 110))
-    for cx in range(bx + 10, bx + 56, 12):
-        rect(d, cx, y + 20, 6, 26, fill=(220, 205, 160))
-    rect(d, bx, y + 46, 62, 4, fill=(180, 160, 110))
-    rect(d, bx - 4, y + 50, 70, 4, fill=(200, 185, 140))
-    rect(d, bx - 8, y + 54, 78, 4, fill=(215, 200, 160))
-    line(d, [(x, y + h - 2), (x + w, y + h - 2)], (180, 160, 110), width=1)
-    line(d, [(x + 108, y + 52), (x + 108, y + 18)], (27, 122, 61), width=4)
-    poly(d, [(x + 108, y + 10), (x + 98, y + 24), (x + 118, y + 24)], fill=(27, 122, 61))
-    text(d, x + 128, y + 14, "+50 bps", F(FONT_SANS_B, 13), fill=(27, 122, 61))
-    text(d, x + 128, y + 32, "to 6.00%", F(FONT_SANS, 10), fill=INK)
-    text(d, x + 128, y + 48, "RBI · 6.00%", F(FONT_SANS_B, 9), fill=(120, 100, 60))
+    for cx in range(bx + 8, bx + 52, 12):
+        rect(d, cx, y + 16, 5, 18, fill=(220, 205, 160))
+    rect(d, bx, y + 34, 56, 3, fill=(180, 160, 110))
+    line(d, [(x + 92, y + 32), (x + 92, y + 12)], (27, 122, 61), width=3)
+    poly(d, [(x + 92, y + 6), (x + 84, y + 16), (x + 100, y + 16)], fill=(27, 122, 61))
+    text(d, x + 118, y + 12, "+50 bps", F(FONT_SANS_B, 12), fill=(27, 122, 61))
+    text(d, x + 118, y + 27, "to 6.00%", F(FONT_SANS, 9), fill=INK)
 
 
 def scene_sydney(d, x, y, w, h):
-    """Small 9: blazing sun + thermometer + skyline (V2: fills 68px)."""
+    """Small 9: blazing sun + thermometer + skyline."""
     vgrad(d, x, y, w, h, (255, 214, 130), (255, 170, 90))
-    ellipse(d, x + 16, y + 8, 36, 36, fill=(255, 120, 40))
+    ellipse(d, x + 18, y + 6, 30, 30, fill=(255, 120, 40))
     for ang in range(0, 360, 30):
         import math as _m
         dx, dy = 24 * _m.cos(_m.radians(ang)), 24 * _m.sin(_m.radians(ang))
-        line(d, [(x + 34 + dx * 0.75, y + 26 + dy * 0.75),
-                 (x + 34 + dx, y + 26 + dy)], (255, 120, 40), width=2)
-    for bx, bw, bh in [(x + 66, 16, 26), (x + 86, 12, 34), (x + 102, 20, 22),
-                       (x + 126, 14, 30)]:
+        line(d, [(x + 33 + dx * 0.75, y + 21 + dy * 0.75),
+                 (x + 33 + dx, y + 21 + dy)], (255, 120, 40), width=2)
+    for bx, bw, bh in [(x + 66, 16, 22), (x + 86, 12, 28), (x + 102, 20, 18)]:
         rect(d, bx, y + h - 4 - bh, bw, bh, fill=(120, 70, 50))
-        for wy in range(5, bh - 5, 9):
-            rect(d, bx + 4, y + h - 4 - bh + wy, 4, 4, fill=(255, 215, 106))
-    # heat haze
-    for hx in range(x + 8, x + 130, 18):
-        line(d, [(hx, y + h - 8), (hx + 4, y + h - 12), (hx + 8, y + h - 8)],
-             (200, 90, 40), width=1)
     # thermometer
-    tx = x + 152
-    ellipse(d, tx, y + 30, 14, 14, fill=(255, 255, 255), outline=RED, width=1.5)
-    rect(d, tx + 5, y + 8, 4, 24, fill=(255, 255, 255), outline=RED, width=1)
-    rect(d, tx + 6, y + 18, 2, 14, fill=RED)
-    ellipse(d, tx + 2, y + 32, 10, 10, fill=RED)
-    text(d, x + 176, y + 12, "41.7°C", F(FONT_SANS_B, 14), fill=(160, 30, 20))
-    text(d, x + 176, y + 30, "airport", F(FONT_SANS, 9), fill=INK)
-    text(d, x + 176, y + 46, "1st heatwave", F(FONT_SANS, 8), fill=(120, 60, 30))
+    tx = x + 140
+    ellipse(d, tx, y + 24, 12, 12, fill=(255, 255, 255), outline=RED, width=1.5)
+    rect(d, tx + 4, y + 6, 4, 20, fill=(255, 255, 255), outline=RED, width=1)
+    rect(d, tx + 5, y + 14, 2, 12, fill=RED)
+    ellipse(d, tx + 2, y + 26, 8, 8, fill=RED)
+    text(d, x + 168, y + 10, "41.7°C", F(FONT_SANS_B, 14), fill=(160, 30, 20))
+    text(d, x + 168, y + 27, "airport", F(FONT_SANS, 9), fill=INK)
 
 
 def scene_italy(d, x, y, w, h):
-    """Small 10: red-white train + station sign (V2: fills 68px)."""
+    """Small 10: red-white train + station sign."""
     rect(d, x, y, w, h, fill=(222, 232, 240))
-    # platform + rails
-    rect(d, x, y + 52, w, 6, fill=(190, 195, 200))
-    line(d, [(x, y + 58), (x + w, y + 58)], (80, 80, 80), width=2)
-    line(d, [(x, y + 62), (x + w, y + 62)], (120, 120, 120), width=1)
-    # two-car train
-    tx, ty = x + 10, y + 12
-    for cx in (tx, tx + 72):
-        rect(d, cx, ty, 66, 26, fill=(200, 40, 35))
-        rect(d, cx, ty + 26, 66, 5, fill=(240, 240, 240))
-        for wx in range(cx + 6, cx + 60, 16):
-            rect(d, wx, ty + 6, 10, 11, fill=(200, 225, 240))
-        ellipse(d, cx + 14, ty + 34, 8, 8, fill=(40, 40, 40))
-        ellipse(d, cx + 46, ty + 34, 8, 8, fill=(40, 40, 40))
-    # signal pole, red light
-    line(d, [(x + 168, y + 14), (x + 168, y + 52)], (60, 60, 60), width=2)
-    ellipse(d, x + 164, y + 8, 8, 8, fill=RED, outline=(60, 60, 60), width=1)
+    # train
+    tx, ty = x + 10, y + 8
+    rect(d, tx, ty, 130, 20, fill=(200, 40, 35))
+    rect(d, tx, ty + 20, 130, 5, fill=(240, 240, 240))
+    for wx in range(tx + 8, tx + 124, 18):
+        rect(d, wx, ty + 5, 12, 10, fill=(200, 225, 240))
+    ellipse(d, tx + 24, ty + 28, 8, 8, fill=(40, 40, 40))
+    ellipse(d, tx + 100, ty + 28, 8, 8, fill=(40, 40, 40))
+    line(d, [(x, ty + 32), (x + w, ty + 32)], (80, 80, 80), width=1.5)
     # station sign
-    rect(d, x + 182, y + 8, 56, 22, fill=(255, 255, 255), outline=INK, width=1)
-    text(d, x + 210, y + 11, "24H STRIKE", F(FONT_SANS_B, 9), fill=RED, anchor="ma")
-    text(d, x + 210, y + 34, "11 cities", F(FONT_SANS, 9), fill=INK, anchor="ma")
-    text(d, x + 210, y + 47, "trains halted", F(FONT_SANS, 8), fill=GRAY, anchor="ma")
+    rect(d, x + 158, y + 6, 76, 24, fill=(255, 255, 255), outline=INK, width=1)
+    text(d, x + 196, y + 9, "24H STRIKE", F(FONT_SANS_B, 10), fill=RED, anchor="ma")
+    text(d, x + 196, y + 33, "11 cities", F(FONT_SANS, 9), fill=INK, anchor="ma")
 
 
 def scene_kim(d, x, y, w, h):
-    """Small 11: armoured train + flags + mountains (V2: fills 68px)."""
+    """Small 11: armoured train + flags + mountains."""
     vgrad(d, x, y, w, h, (190, 210, 225), (215, 228, 238))
     poly(d, [(x, y + h), (x + 60, y + 8), (x + 130, y + h)], fill=(120, 140, 155))
-    poly(d, [(x + 52, y + 16), (x + 60, y + 8), (x + 68, y + 16)],
-         fill=(255, 255, 255))
     poly(d, [(x + 100, y + h), (x + 170, y + 14), (x + 230, y + h)],
          fill=(100, 120, 138))
-    poly(d, [(x + 162, y + 22), (x + 170, y + 14), (x + 178, y + 22)],
-         fill=(255, 255, 255))
-    # pines at the edges
-    for px, ph in [(x + 6, 18), (x + 236, 20)]:
-        poly(d, [(px, y + h - 14 - ph), (px - 7, y + h - 14),
-                 (px + 7, y + h - 14)], fill=(40, 80, 55))
     # armoured train
-    tx, ty = x + 20, y + 22
+    tx, ty = x + 20, y + 16
     for i, c in enumerate([(45, 90, 60), (45, 90, 60), (60, 110, 75)]):
         rect(d, tx + i * 52, ty, 50, 18, fill=c, outline=(30, 60, 40))
         rect(d, tx + i * 52 + 8, ty + 5, 12, 7, fill=(255, 215, 106))
         rect(d, tx + i * 52 + 28, ty + 5, 12, 7, fill=(255, 215, 106))
-        ellipse(d, tx + i * 52 + 10, ty + 20, 6, 6, fill=(30, 30, 30))
-        ellipse(d, tx + i * 52 + 34, ty + 20, 6, 6, fill=(30, 30, 30))
-    line(d, [(x, ty + 28), (x + w, ty + 28)], (70, 70, 70), width=2)
-    # flags, larger
-    for fx, col in [(x + 196, (0, 60, 180)), (x + 218, (222, 41, 16))]:
-        line(d, [(fx, y + 10), (fx, y + 36)], (90, 90, 90), width=1.5)
-        rect(d, fx, y + 10, 18, 11, fill=col)
+    line(d, [(x, ty + 24), (x + w, ty + 24)], (70, 70, 70), width=2)
+    # flags
+    for fx, col in [(x + 196, (0, 60, 180)), (x + 216, (222, 41, 16))]:
+        line(d, [(fx, y + 8), (fx, y + 30)], (90, 90, 90), width=1.5)
+        rect(d, fx, y + 8, 16, 10, fill=col)
 
 
 # ---------------------------------------------------------------- cards
 def hero_card(d, x, y, w, h, n, scene, title, summary, why, region, status,
               source, chip=None):
     card_frame(d, x, y, w, h)
-    ih = 90
+    ih = 104
     scene(d, x + 1, y + 1, w - 2, ih)
     num_badge(d, x + 8, y + 8, n)
     if chip:
@@ -670,23 +579,21 @@ def med_card(d, x, y, w, h, n, scene, title, summary, region, status,
 
 
 def small_card(d, x, y, w, h, n, scene, title, summary, region, status, source):
-    # V2: same height + same inner layout as med_card (image 68, title 11.5,
-    # summary 9, chips at h-17) — all 8 non-hero scenes uniform.
     card_frame(d, x, y, w, h)
-    ih = 68
+    ih = 40
     scene(d, x + 1, y + 1, w - 2, ih)
     num_badge(d, x + 8, y + 8, n)
-    ty = y + ih + 5
-    tf = F(FONT_SANS_B, 11.5)
+    ty = y + ih + 4
+    tf = F(FONT_SANS_B, 11)
     tlines = wrap(title, tf, w - 16)
     for i, ln in enumerate(tlines[:2]):
-        text(d, x + 8, ty + i * 13.5, ln, tf, fill=INK)
-    sy = ty + 13.5 * len(tlines[:2]) + 1
-    sf = F(FONT_SANS, 9)
+        text(d, x + 8, ty + i * 12, ln, tf, fill=INK)
+    sy = ty + 12 * len(tlines[:2]) + 1
+    sf = F(FONT_SANS, 8.5)
     slines = wrap(summary, sf, w - 16)
     for i, ln in enumerate(slines[:2]):
-        text(d, x + 8, sy + i * 11, ln, sf, fill=(58, 58, 58))
-    chips(d, x + 8, y + h - 17, region, status, source)
+        text(d, x + 8, sy + i * 10, ln, sf, fill=(58, 58, 58))
+    chips(d, x + 8, y + h - 15, region, status, source)
 
 
 # ---------------------------------------------------------------- map
@@ -710,7 +617,7 @@ def draw_map_panel(d, x, y, w, h):
     card_frame(d, x, y, w, h)
     text(d, x + w / 2, y + 6, "WHERE IT HAPPENED",
          F(FONT_SANS_B, 12), fill=INK, anchor="ma")
-    mx, my, mw, mh = x + 8, y + 26, w - 16, 148
+    mx, my, mw, mh = x + 8, y + 26, w - 16, 178
     rect(d, mx, my, mw, mh, fill=(220, 232, 242), outline=LINE, width=1)
     for gx in range(1, 6):
         line(d, [(mx + mw * gx / 6, my), (mx + mw * gx / 6, my + mh)],
@@ -736,13 +643,13 @@ def draw_map_panel(d, x, y, w, h):
                 width=1.5)
         text(d, px, py - 5.5, str(n), F(FONT_SANS_B, 8),
              fill=(255, 255, 255), anchor="ma")
-    iy = y + 180
+    iy = y + 210
     text(d, x + 8, iy, "REGION INDEX", F(FONT_SANS_B, 8.5), fill=INK)
     f = F(FONT_SANS, 9)
     for i, (name, cnt, reg) in enumerate(REGION_INDEX):
         col, row = divmod(i, 6)
         ex = x + 8 + col * 168
-        ey = iy + 12 + row * 11.5
+        ey = iy + 12 + row * 12
         ellipse(d, ex, ey + 1, 7, 7, fill=REGION_COLORS[reg])
         text(d, ex + 11, ey, f"{name} {cnt}", f, fill=INK)
 
@@ -781,7 +688,7 @@ def draw_also_on(d, x, y, w, h):
     for i, (n, s) in enumerate(ALSO_ON):
         col, row = divmod(i, 10)
         ix = x + 12 + col * (colw + 8)
-        iy = y + 27 + row * 23
+        iy = y + 30 + row * 26
         text(d, ix, iy, f"{n}.", fb, fill=RED)
         lines = wrap(s, f, colw - 24)
         for j, ln in enumerate(lines[:2]):
@@ -817,64 +724,62 @@ def draw_bottom(d):
 def build():
     img = Image.new("RGB", (W * SS, H * SS), PAPER)
     d = ImageDraw.Draw(img)
-    # Double gold frame: outer 2px + inner hairline (layered, top-3 style).
-    rect(d, 5, 5, W - 10, H - 10, outline=GOLD, width=2)
-    rect(d, 9, 9, W - 18, H - 18, outline=GOLD, width=0.75)
+    rect(d, 6, 6, W - 12, H - 12, outline=GOLD, width=1.5)
     draw_masthead(d)
     draw_timeline(d)
     draw_numbers(d)
-    hx, hw, hh = M, 328, 214
-    hero_card(d, hx, 164, hw, hh, 1, scene_papua,
+    hx, hw, hh = M, 328, 230
+    hero_card(d, hx, 162, hw, hh, 1, scene_papua,
               "Papua riots kill 62, thousands displaced",
               "Independence-linked riots kill 62 people, police count 11,111 displaced.",
               "Deadliest unrest of the day; most victims in one event on 4 Dec.",
               "SE ASIA", "CONFIRMED", "Reuters / AFP", chip="62 DEAD")
-    hero_card(d, hx + 336, 164, hw, hh, 2, scene_kyiv,
+    hero_card(d, hx + 336, 162, hw, hh, 2, scene_kyiv,
               "Kyiv mourns 13 after three days of strikes",
               "Kyiv marks a day of mourning for the victims of Russia’s 2–3 Dec strikes.",
               "33 civilians killed in three days across Ukraine; air defences strained.",
               "E. EUROPE", "CONFIRMED", "BBC / Reuters", chip="13 DEAD")
-    hero_card(d, hx + 672, 164, hw, hh, 3, scene_senegal,
+    hero_card(d, hx + 672, 162, hw, hh, 3, scene_senegal,
               "Migrant boat fails off Senegal; 200+ feared dead",
               "Of 395 aboard a boat from Bargny, 171 survived; Bargny mourns.",
               "Biggest migration tragedy of the day; barely covered elsewhere.",
               "AFRICA", "REPORTED", "Senegal press", chip="200+ FEARED DEAD")
     mx, mw, mh = M, 247, 160
-    med_card(d, mx, 382, mw, mh, 4, scene_hormuz,
+    med_card(d, mx, 396, mw, mh, 4, scene_hormuz,
              "Iran claims three tankers hit mines in Hormuz",
              "IRGC Navy claims three tankers hit sea mines; two more turned back.",
              "MIDEAST", "REPORTED", "Reuters / IRNA", chip="CLAIM — UNVERIFIED")
-    med_card(d, mx + 255, 382, mw, mh, 5, scene_jobs,
+    med_card(d, mx + 255, 396, mw, mh, 5, scene_jobs,
              "US sheds 6,000 jobs; unemployment 4.0%",
              "Payrolls fell 6,000 in November, far below a +90,000 forecast.",
              "N. AMERICA", "OFFICIAL", "BLS / Reuters")
-    med_card(d, mx + 510, 382, mw, mh, 6, scene_woolworths,
+    med_card(d, mx + 510, 396, mw, mh, 6, scene_woolworths,
              "Woolworths hack exposes 14M customer records",
              "Hackers accessed a database of ~14M records; no cards or passwords.",
              "OCEANIA", "CONFIRMED", "Reuters / CNA")
-    med_card(d, mx + 765, 382, mw, mh, 7, scene_kospi,
+    med_card(d, mx + 765, 396, mw, mh, 7, scene_kospi,
              "KOSPI plunges 5.01% in AI rout",
              "Seoul’s KOSPI fell 5.01%, Nikkei −2.70%, as AI shares sold off.",
              "E. ASIA", "CONFIRMED", "Reuters")
-    sx, sw, sh = M, 247, 160
-    small_card(d, sx, 546, sw, sh, 8, scene_rbi,
+    sx, sw, sh = M, 247, 108
+    small_card(d, sx, 560, sw, sh, 8, scene_rbi,
                "India hikes repo rate 50 bps to 6.00%",
                "RBI raises its repo rate 50 bps, more than the 25 bps expected.",
                "S. ASIA", "OFFICIAL", "The Hindu")
-    small_card(d, sx + 255, 546, sw, sh, 9, scene_sydney,
+    small_card(d, sx + 255, 560, sw, sh, 9, scene_sydney,
                "Sydney bakes at 41.7°C in first summer heatwave",
                "Sydney hits 41.7°C at the airport in its first summer heatwave.",
                "OCEANIA", "CONFIRMED", "Reuters / BoM")
-    small_card(d, sx + 510, 546, sw, sh, 10, scene_italy,
+    small_card(d, sx + 510, 560, sw, sh, 10, scene_italy,
                "Italy grinds to halt in 24-hour general strike",
                "A 24-hour general strike halts trains, flights and schools across 11 cities.",
                "W. EUROPE", "CONFIRMED", "Reuters")
-    small_card(d, sx + 765, 546, sw, sh, 11, scene_kim,
+    small_card(d, sx + 765, 560, sw, sh, 11, scene_kim,
                "Kim Jong Un returns after China trip",
                "Kim Jong Un returns home after his China trip — his first state visit in 44 years.",
                "E. ASIA", "CONFIRMED", "KCNA")
-    draw_map_panel(d, M, 710, 340, 256)
-    draw_also_on(d, 360, 710, 652, 256)
+    draw_map_panel(d, M, 672, 340, 294)
+    draw_also_on(d, 360, 672, 652, 294)
     draw_bottom(d)
     return img.resize((W, H), Image.LANCZOS)
 
